@@ -1,8 +1,8 @@
 ---
 title: Terms and conditions
-description: The terms for using Gleamit, including the medical disclaimer, your responsibility for your own teeth and the one-time Pro purchase.
-version: 9
-effective: 2026-10-07
+description: The terms for using Gleamit, including the medical disclaimer, your responsibility for your own teeth and the Pro plans.
+version: 10
+effective: 2026-11-30
 ---
 
 ## In short
@@ -12,7 +12,8 @@ effective: 2026-10-07
 - **Zero liability.** Your teeth are your responsibility. We are not liable for
   their health.
 - Your data stays on your device. Keeping backups is up to you.
-- Pro is a one-time purchase, not a subscription.
+- Pro is sold through the store. Lifetime is paid once. Subscriptions, where
+  offered, renew until you cancel them.
 
 ## Agreement
 
@@ -55,14 +56,32 @@ cloud backup. We do not guarantee that a backup exists, is up to date or is
 complete, and we are not liable for lost data. Our
 [Privacy Policy](/privacy/) explains how backups work.
 
-## Pro purchase
+## Pro plans
 
-"Pro" is a one-time purchase made through Google Play or the App Store. It is
-not a recurring subscription. Payments, restores and refunds follow the rules
-of the store you bought from. We may change features for a valid reason, such
-as security, the law or platform changes. If a change significantly reduces
-what Pro gives you, we will tell you first and help you get a refund from the
-store.
+"Pro" is bought through Google Play or the App Store, as one of the plans the
+store shows you. Every plan unlocks the same Pro.
+
+- **Lifetime** is paid once and never renews.
+- **Monthly** and **Yearly**, where offered on iOS, are subscriptions. They
+  renew automatically at the end of each period, and the App Store charges
+  your account, until you cancel. To cancel, turn off the renewal in your App
+  Store account settings at least 24 hours before the current period ends.
+  Pro then stays on until the end of the period you paid for.
+
+The store shows the price and the period before you buy. Payments, restores
+and refunds follow the rules of the store you bought from: refunds are decided
+by the store, not by us. Purchases from the App Store are also covered by
+Apple's [standard licence agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
+(EULA).
+
+If Pro ends, for example because a subscription is cancelled or a purchase is
+refunded, your data stays on your device and you can still see it. Adding
+beyond the free limits stops, and history views go back to the free time
+windows.
+
+We may change features for a valid reason, such as security, the law or
+platform changes. If a change significantly reduces what Pro gives you, we will
+tell you first and help you get a refund from the store.
 
 ## No guarantees
 
@@ -75,7 +94,7 @@ or stop parts of the app at any time.
 Nothing in these Terms limits our liability where the law does not allow it,
 such as for death or personal injury, gross negligence, wilful misconduct or
 product liability. Nothing affects your rights as a consumer, including the
-legal guarantee for the Pro purchase.
+legal guarantee for Pro.
 
 Within those limits, we are not liable for losses we could not have foreseen,
 and our total liability is limited to what you paid for Pro or EUR 100,

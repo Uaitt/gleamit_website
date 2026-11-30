@@ -1,8 +1,8 @@
 ---
 title: Privacy Policy
 description: 'How Gleamit handles your data: there is no Gleamit account and no Gleamit backend, and everything you record stays on your device.'
-version: 11
-effective: 2026-10-07
+version: 12
+effective: 2026-11-30
 ---
 
 Gleamit is made by **Lorenzo Zabot, Milan, Italy** ("we", "us").
@@ -24,10 +24,12 @@ there is no push server.
 
 ## Pro purchase
 
-Pro is a one-time purchase handled by Google Play or the App Store and checked
-by **RevenueCat**. They receive the purchase details, an anonymous ID created
-by the app and basic device information, to confirm the purchase and prevent
-fraud. Your oral hygiene data is **never** sent.
+Pro is bought through Google Play or the App Store. Lifetime is paid once.
+Where offered on iOS, Pro is also sold as a Monthly or Yearly subscription. The
+store handles the payment and **RevenueCat** checks it. They receive the purchase
+details, including renewals and cancellations of a subscription, an anonymous
+ID created by the app and basic device information, to confirm the purchase
+and prevent fraud. Your oral hygiene data is **never** sent.
 
 - Google Play: [policies.google.com/privacy](https://policies.google.com/privacy)
 - Apple: [apple.com/legal/privacy](https://www.apple.com/legal/privacy/)
@@ -87,8 +89,9 @@ how.
 
 RevenueCat keeps a record of your Pro purchase, even after you uninstall. To
 have it deleted, email [support@gleamit.app](mailto:support@gleamit.app) with
-the order number from your store receipt. This does not refund the purchase,
-and tapping "Restore purchase" later creates the record again.
+the order number from your store receipt. This does not refund the purchase
+or cancel a subscription, and tapping "Restore purchase" later creates the
+record again. You cancel a subscription in your App Store account settings.
 
 ## Your rights
 
