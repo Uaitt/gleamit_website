@@ -15,22 +15,62 @@ const rows = [
   { feature: 'Dentist PDF report', free: 'Sample preview', pro: true },
   { feature: 'Custom brush, cleaning and appointment intervals', free: 'Presets', pro: true },
 ];
+
+const stores = [
+  {
+    id: 'ios',
+    name: 'iOS',
+    plans: [
+      { name: 'Monthly', amount: '€0.99', period: 'a month' },
+      { name: 'Yearly', amount: '€6.99', period: 'a year' },
+      { name: 'Lifetime', amount: '€19.99', period: 'once' },
+    ],
+    note: 'Monthly and Yearly renew automatically until you cancel them in your Apple Account settings.',
+  },
+  {
+    id: 'android',
+    name: 'Android',
+    plans: [{ name: 'Lifetime', amount: '€9.99', period: 'once' }],
+  },
+];
 ---
 
 <section id="pricing" class="pricing">
   <div class="wrap">
     <div class="head">
       <span class="eyebrow">Pricing</span>
-      <h2>Free, with one optional unlock</h2>
-      <p class="muted">Everything you need to track your habits is free. Pro adds depth over time. Pay once, keep it forever.</p>
+      <h2>Free, with optional Pro</h2>
+      <p class="muted">Everything you need to track your habits is free. Pro adds depth over time.</p>
     </div>
     <div class="price-card reveal">
       <div class="price-top">
         <div>
           <h3>Gleamit Pro</h3>
-          <p class="muted">One-time purchase. No subscription, no ads, ever.</p>
+          <p class="muted">Every plan unlocks the same Pro. No ads, ever.</p>
         </div>
-        <p class="amount">€9.99<small>once</small></p>
+        <fieldset class="store-switch">
+          <legend class="visually-hidden">Store</legend>
+          {stores.map(({ id, name }, index) => (
+            <>
+              <input type="radio" name="store" id={`store-${id}`} value={id} checked={index === 0} />
+              <label for={`store-${id}`}>{name}</label>
+            </>
+          ))}
+        </fieldset>
+        {stores.map(({ id, name, plans, note }) => (
+          <div class="plans" data-store={id} data-store-name={name}>
+            <ul aria-label={`Pro plans on ${name}`}>
+              {plans.map((plan) => (
+                <li>
+                  <span class="plan">{plan.name}</span>
+                  <span class="amount">{plan.amount}</span>
+                  <span class="period">{plan.period}</span>
+                </li>
+              ))}
+            </ul>
+            {note && <p class="muted renewal">{note}</p>}
+          </div>
+        ))}
       </div>
       <table role="table">
         <caption class="visually-hidden">What the free app includes and what Gleamit Pro adds</caption>
@@ -58,6 +98,6 @@ const rows = [
         </tbody>
       </table>
     </div>
-    <p class="muted note">Price shown in euro. Your store shows the exact amount in your currency, taxes included.</p>
+    <p class="muted note">Prices shown in euro. Your store shows the exact amounts in your currency, taxes included.</p>
   </div>
 </section>
