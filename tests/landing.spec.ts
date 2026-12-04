@@ -17,7 +17,7 @@ for (const viewport of viewports) {
       await expect(apple).toHaveAttribute('href', appStore);
       await expect(google).toBeVisible();
       await expect(google).toHaveAttribute('href', googlePlay);
-      await expect(hero.getByText('Free to use. One optional €9.99 unlock, no subscription.')).toBeVisible();
+      await expect(hero.getByText('Free to use, with no ads. Pro is optional.')).toBeVisible();
     });
 
     test('a store badge opens the listing in a new tab and leaves the page where it is', async ({ context, page }) => {

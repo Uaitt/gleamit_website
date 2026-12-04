@@ -351,21 +351,53 @@ a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
 }
 .price-top {
   display: grid;
-  grid-template-columns: 1fr auto;
   gap: 24px;
-  align-items: center;
   padding: 32px;
   background: linear-gradient(135deg, rgba(45, 157, 139, 0.10), rgba(70, 194, 200, 0.08));
 }
 .price-top h3 { font-size: 24px; }
 .price-top p { margin: 0; }
-.price-top .amount {
-  font-size: 56px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+.store-switch {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(120px, auto);
+  gap: 4px;
+  justify-self: start;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
 }
-.price-top .amount small { margin-left: 8px; font-size: 18px; font-weight: 700; color: var(--muted); }
+.store-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.store-switch label {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.store-switch input:checked + label { background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm); }
+.store-switch input:focus-visible + label { outline: 3px solid var(--mint); outline-offset: 3px; }
+.plans { display: grid; gap: 24px; }
+/* Without :has() the switch cannot work, so it hides itself and every store's plans stay listed. */
+@supports selector(:has(*)) {
+  .price-card:has(#store-ios:checked) .plans:not([data-store="ios"]),
+  .price-card:has(#store-android:checked) .plans:not([data-store="android"]) { display: none; }
+}
+@supports not selector(:has(*)) {
+  .store-switch { display: none; }
+  .plans::before { content: attr(data-store-name); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+}
+.plans ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.plans li { display: grid; gap: 2px; }
+.plans .plan { font-weight: 700; color: var(--teal-text); }
+.plans .amount { font-size: 48px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.plans .period { font-size: 15px; font-weight: 600; color: var(--muted); }
+.plans .renewal { font-size: 15px; }
 .price-card table { width: 100%; border-collapse: collapse; }
 .price-card th, .price-card td { padding: 16px 32px; text-align: left; border-top: 1px solid var(--border); }
 .price-card thead th { font-weight: 700; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -378,8 +410,10 @@ a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
    markup carries explicit ARIA roles because laying the table out as blocks
    would otherwise drop them. */
 @media (max-width: 640px) {
-  .price-top { grid-template-columns: 1fr; padding: 24px; }
-  .price-top .amount { font-size: 44px; }
+  .price-top { padding: 24px; }
+  .store-switch { justify-self: stretch; grid-auto-columns: 1fr; }
+  .plans ul { grid-template-columns: 1fr; gap: 16px; }
+  .plans .amount { font-size: 40px; }
   .price-card thead { display: none; }
   .price-card table, .price-card tbody { display: block; }
   .price-card tbody tr {

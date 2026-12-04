@@ -18,6 +18,22 @@ const comparison = [
   ['Custom brush, cleaning and appointment intervals', 'Presets', 'Included'],
 ];
 
+/** The Pro plans each store sells, as ADR 0011 in the app repository prices them. */
+const iosPlans = [
+  ['Monthly', '€0.99', 'a month'],
+  ['Yearly', '€6.99', 'a year'],
+  ['Lifetime', '€19.99', 'once'],
+];
+const androidPlans = [['Lifetime', '€9.99', 'once']];
+
+async function expectPlans(page: Page, plans: string[][]) {
+  const shown = page.locator('#pricing .plans').filter({ visible: true }).getByRole('listitem');
+  await expect(shown).toHaveCount(plans.length);
+  for (const [index, [name, amount, period]] of plans.entries()) {
+    await expect(shown.nth(index)).toHaveText(`${name}${amount}${period}`);
+  }
+}
+
 const questions = [
   'Where is my data?',
   'Can you see my data?',
@@ -32,19 +48,48 @@ for (const viewport of viewports) {
   test.describe(`pricing at ${viewport.width}px`, () => {
     test.beforeEach(({ page }) => open(page, viewport));
 
-    test('the card states the one-time price, that it is not a subscription, and the store note', async ({ page }) => {
+    test('the card opens on the iOS plans, with the renewal and store notes', async ({ page }) => {
       const pricing = page.locator('#pricing');
-      await expect(pricing.getByText('€9.99', { exact: false }).first()).toBeVisible();
-      await expect(pricing.getByText('One-time purchase. No subscription, no ads, ever.')).toBeVisible();
+      await expect(pricing.getByRole('radio', { name: 'iOS' })).toBeChecked();
+      await expectPlans(page, iosPlans);
+      await expect(pricing.getByText('Every plan unlocks the same Pro. No ads, ever.')).toBeVisible();
       await expect(
-        pricing.getByText('Price shown in euro. Your store shows the exact amount in your currency, taxes included.'),
+        pricing.getByText('Monthly and Yearly renew automatically until you cancel them in your Apple Account settings.'),
       ).toBeVisible();
+      await expect(
+        pricing.getByText('Prices shown in euro. Your store shows the exact amounts in your currency, taxes included.'),
+      ).toBeVisible();
+    });
+
+    test('switching to Android shows Lifetime alone, without the renewal note', async ({ page }) => {
+      const pricing = page.locator('#pricing');
+      await pricing.getByText('Android', { exact: true }).click();
+      await expect(pricing.getByRole('radio', { name: 'Android' })).toBeChecked();
+      await expectPlans(page, androidPlans);
+      await expect(pricing.getByText(/renew automatically/)).toBeHidden();
+
+      await pricing.getByText('iOS', { exact: true }).click();
+      await expectPlans(page, iosPlans);
+    });
+
+    test('the store switch has 48px targets and moves from the keyboard', async ({ page }) => {
+      for (const name of ['iOS', 'Android']) {
+        const box = (await page.locator('#pricing label', { hasText: name }).boundingBox())!;
+        expect(box.height, `${name} target height`).toBeGreaterThanOrEqual(48);
+        expect(box.width, `${name} target width`).toBeGreaterThanOrEqual(48);
+      }
+
+      await page.locator('#pricing').getByRole('radio', { name: 'iOS' }).focus();
+      await expect(page.locator('#pricing label', { hasText: 'iOS' })).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('ArrowRight');
+      await expect(page.locator('#pricing').getByRole('radio', { name: 'Android' })).toBeChecked();
+      await expectPlans(page, androidPlans);
     });
 
     test('the heading, eyebrow and intro stack in one centred column', async ({ page }) => {
       const head = page.locator('#pricing .head');
       const eyebrow = (await head.locator('.eyebrow').boundingBox())!;
-      const heading = (await head.getByRole('heading', { name: 'Free, with one optional unlock' }).boundingBox())!;
+      const heading = (await head.getByRole('heading', { name: 'Free, with optional Pro' }).boundingBox())!;
       const intro = (await head.locator('p').boundingBox())!;
 
       expect(heading.y, 'the heading sits under the eyebrow').toBeGreaterThanOrEqual(eyebrow.y + eyebrow.height);
@@ -119,6 +164,10 @@ for (const viewport of viewports) {
       await expect(card).toHaveCSS('background-color', cardBackground.dark);
       await expect(answer).toHaveCSS('background-color', cardBackground.dark);
       await expect(page.locator('#pricing .eyebrow')).toHaveCSS('color', tealTextColor.dark);
+      await expect(page.locator('#pricing label', { hasText: 'iOS' })).toHaveCSS('background-color', cardBackground.dark);
+      await expect(page.locator('#pricing .plans .plan').first()).toHaveCSS('color', tealTextColor.dark);
+      await page.locator('#pricing label', { hasText: 'Android' }).click();
+      await expectPlans(page, androidPlans);
       await expect(page.locator('#pricing table').getByText('Full timeline')).toBeVisible();
       for (const question of questions) {
         await expect(page.locator('#faq summary', { hasText: question })).toBeVisible();
@@ -191,6 +240,18 @@ test.describe('FAQ', () => {
     await expect(faq.getByText('Gleamit does not add its own encryption.')).toBeVisible();
     await expect(faq.getByText('It is not a medical device')).toBeVisible();
     await expect(faq.getByText('turning backup off in the app leaves it where it is')).toBeVisible();
+  });
+
+  test('the subscription answer covers each store', async ({ page }) => {
+    const item = page.locator('#faq details', { has: page.locator('summary', { hasText: 'Is Pro a subscription?' }) });
+    await item.locator('summary').click();
+    const answer = item.locator('p');
+    await expect(answer).toContainText(
+      'On iOS it can be: Monthly and Yearly are subscriptions that renew automatically until you cancel them in your Apple Account settings, and Lifetime is paid once.',
+    );
+    await expect(answer).toContainText('On Android, Pro is a one-time Lifetime purchase.');
+    await expect(answer).toContainText('Every plan unlocks the same Pro.');
+    await expect(answer).not.toContainText(/^No\b/);
   });
 
   test('the answers keep the copy guardrails even when expanded', async ({ page }) => {

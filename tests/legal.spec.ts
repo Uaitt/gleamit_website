@@ -1,10 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { expectClearsNav, horizontalOverflow, settleScroll, toc, toggleDark, viewports } from './matrix';
 import { cardBackground, pageBackground } from './theme';
 
+const section = (page: Page, id: string) =>
+  page.locator(`xpath=//h2[@id="${id}"]/following-sibling::*[not(self::h2)][preceding-sibling::h2[1][@id="${id}"]]`);
+
+const sectionText = async (section: Locator) => (await section.allInnerTexts()).join('\n');
+
 const pages = [
-  { route: '/privacy/', heading: 'Privacy Policy', version: 11, effective: 'Effective 7 October 2026' },
-  { route: '/terms/', heading: 'Terms and conditions', version: 9, effective: 'Effective 7 October 2026' },
+  { route: '/privacy/', heading: 'Privacy Policy', version: 12, effective: 'Effective 30 November 2026' },
+  { route: '/terms/', heading: 'Terms and conditions', version: 10, effective: 'Effective 30 November 2026' },
 ];
 
 for (const { route, heading, version, effective } of pages) {
@@ -127,15 +132,13 @@ test.describe('the collapsible ToC on mobile', () => {
   });
 });
 
-test.describe('the privacy policy at v11', () => {
+test.describe('the privacy policy', () => {
   test.beforeEach(({ page }) => page.goto('/privacy/'));
 
   test('has a Website section covering logs, cookies, analytics, the theme preference and the ad', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: 'Website' })).toBeVisible();
-    const website = page.locator(
-      'xpath=//h2[@id="website"]/following-sibling::*[not(self::h2)][preceding-sibling::h2[1][@id="website"]]',
-    );
-    const text = (await website.allInnerTexts()).join('\n');
+    const website = section(page, 'website');
+    const text = await sectionText(website);
 
     expect(text).toContain('GitHub Pages');
     expect(text).toMatch(/no cookies/i);
@@ -151,16 +154,26 @@ test.describe('the privacy policy at v11', () => {
     );
   });
 
+  test('covers subscriptions as well as Lifetime in the Pro purchase section', async ({ page }) => {
+    const purchase = section(page, 'pro-purchase');
+    const text = await sectionText(purchase);
+
+    expect(text).toMatch(/Lifetime/);
+    expect(text).toMatch(/Monthly or Yearly subscription/);
+    expect(text).toMatch(/renewals and cancellations/);
+    expect(text).toContain('RevenueCat');
+    expect(text).toMatch(/oral hygiene data is never sent/);
+    expect(text).not.toMatch(/one-time purchase/i);
+  });
+
   test('says how to request deletion of the purchase record, inline in Deleting your data', async ({ page }) => {
-    const retention = page.locator(
-      'xpath=//h2[@id="deleting-your-data"]/following-sibling::*[not(self::h2)][preceding-sibling::h2[1][@id="deleting-your-data"]]',
-    );
-    const text = (await retention.allInnerTexts()).join('\n');
+    const retention = section(page, 'deleting-your-data');
+    const text = await sectionText(retention);
 
     expect(text).toContain('RevenueCat');
     expect(text).toContain('even after you uninstall');
     expect(text).toContain('order number');
-    expect(text).toContain('does not refund the purchase');
+    expect(text).toContain('does not refund the purchase or cancel a subscription');
     expect(text).toContain('Restore purchase');
     await expect(retention.getByRole('link', { name: 'support@gleamit.app' })).toHaveAttribute(
       'href',
@@ -177,10 +190,31 @@ test.describe('the privacy policy at v11', () => {
 test.describe('the terms', () => {
   test.beforeEach(({ page }) => page.goto('/terms/'));
 
-  test('keeps the medical disclaimer and the not-a-subscription statement', async ({ page }) => {
+  test('keeps the medical disclaimer', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: 'Medical disclaimer' })).toBeVisible();
     await expect(page.locator('.prose')).toContainText('Gleamit is not a medical device and does not give dental advice.');
-    await expect(page.locator('.prose')).toContainText('It is not a recurring subscription.');
+  });
+
+  test('has a Pro plans section covering Lifetime, auto-renewal, cancellation, refunds and the EULA', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 2, name: 'Pro plans' })).toBeVisible();
+    const plans = section(page, 'pro-plans');
+    const text = await sectionText(plans);
+
+    expect(text).toMatch(/Lifetime.*paid once/);
+    expect(text).toMatch(/Monthly.*Yearly.*renew automatically/s);
+    expect(text).toContain('App Store account settings');
+    expect(text).toContain('at least 24 hours before the current period ends');
+    expect(text).toMatch(/refunds are decided by the store/i);
+    await expect(plans.getByRole('link', { name: /standard licence agreement/ })).toHaveAttribute(
+      'href',
+      'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+    );
+  });
+
+  test('makes no not-a-subscription or one-time promise', async ({ page }) => {
+    const copy = await page.locator('body').innerText();
+    expect(copy).not.toMatch(/not a (recurring )?subscription/i);
+    expect(copy).not.toMatch(/one-time purchase/i);
   });
 
   test('makes clear we are not liable for harm to your teeth', async ({ page }) => {
